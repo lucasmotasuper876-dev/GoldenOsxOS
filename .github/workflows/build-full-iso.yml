@@ -1,0 +1,89 @@
+name: Build Full ISO (with reims-vgpu + QEMU)
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_suite:
+        description: "Debian suite for Linux kernel (reims-vgpu requires >= 7.2)"
+        type: choice
+        default: trixie-backports
+        options:
+          - trixie-backports
+          - forky
+      reims_branch:
+        description: "Branch of tqmane/reims-vgpu to build"
+        type: string
+        default: windows-native-tahoe
+
+jobs:
+  build-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies for reims-vgpu & QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential clang lld cmake ninja-build meson pkg-config \
+            git curl python3 python3-venv \
+            libglib2.0-dev libpixman-1-dev libslirp-dev libusb-1.0-0-dev \
+            libzstd-dev libva-dev libvulkan-dev libwayland-dev libxkbcommon-dev
+
+      - name: Install Rust toolchain & cbindgen
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/cargo" install --locked cbindgen --version 0.29.4
+
+      - name: Build reims-vgpu + qemu-system-x86_64
+        env:
+          REIMS_BRANCH: ${{ inputs.reims_branch || 'windows-native-tahoe' }}
+        run: |
+          bash engine/build-reims-linux.sh
+
+      - name: Upload compiled engine artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reims-vgpu-engine-linux-x64
+          path: build/engine-linux-x64
+          retention-days: 7
+
+  build-full-iso:
+    needs: build-engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download compiled engine artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: reims-vgpu-engine-linux-x64
+          path: build/engine-linux-x64
+
+      - name: Install ISO builder host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            debootstrap squashfs-tools xorriso \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+
+      - name: Build Full Golden OSX OS v2 Live ISO
+        env:
+          KERNEL_SUITE: ${{ inputs.kernel_suite || 'trixie-backports' }}
+          ENGINE_BUNDLE_DIR: ${{ github.workspace }}/build/engine-linux-x64
+          ISO_NAME: golden-osx-os-v2-full-amd64.iso
+        run: |
+          sudo --preserve-env=KERNEL_SUITE,ENGINE_BUNDLE_DIR,ISO_NAME bash host-os/build-iso.sh
+
+      - name: Upload Full ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-osx-os-v2-full-iso
+          path: dist/golden-osx-os-v2-full-amd64.iso
+          compression-level: 0
+          retention-days: 14

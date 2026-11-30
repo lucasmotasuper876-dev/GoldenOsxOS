@@ -1,0 +1,23 @@
+# Builds & artifacts
+build/
+dist/
+out/
+*.iso
+*.img
+*.qcow2
+*.raw
+*.ipsw
+*.tar.gz
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# macOS & Editors
+.DS_Store
+.vscode/
+.idea/

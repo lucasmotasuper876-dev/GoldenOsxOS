@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "golden-osx-ui"
+version = "0.1.0"
+description = "Lightweight OSX-REIMS inspired TUI manager for Golden OSX OS v2"
+requires-python = ">=3.9"
+dependencies = [
+    "textual>=1.0.0",
+]
+
+[project.scripts]
+golden-osx-ui = "golden_osx_ui.app:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["golden_osx_ui*"]
+
+[tool.setuptools.package-data]
+golden_osx_ui = ["*.tcss"]

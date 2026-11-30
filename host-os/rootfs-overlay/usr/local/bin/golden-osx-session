@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Golden OSX OS v2 — Zero-RAM-Waste Cage Session Controller
+# Runs golden-osx-ui inside foot; when a VM launches, the TUI exits cleanly (0 MB RAM)
+# and QEMU runs fullscreen directly inside Cage. When QEMU exits, returns to the TUI.
+set -u
+
+export GOLDEN_OSX_DATA_DIR="${GOLDEN_OSX_DATA_DIR:-/var/lib/golden-osx}"
+export GOLDEN_OSX_ENGINE_DIR="${GOLDEN_OSX_ENGINE_DIR:-/opt/golden-osx/engine}"
+HANDOFF_FILE="/tmp/golden-osx-handoff.json"
+LOG_DIR="${GOLDEN_OSX_DATA_DIR}/logs"
+mkdir -p "${LOG_DIR}"
+
+run_ui() {
+    rm -f "${HANDOFF_FILE}"
+    GOLDEN_OSX_HANDOFF="${HANDOFF_FILE}" foot -f -- /opt/golden-osx/venv/bin/golden-osx-ui
+}
+
+while true; do
+    run_ui
+
+    if [ ! -f "${HANDOFF_FILE}" ]; then
+        # User pressed 'q' in TUI — drop to interactive foot shell so Cage stays usable
+        foot -f -- /bin/bash
+        continue
+    fi
+
+    ACTION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("action",""))' "${HANDOFF_FILE}" 2>/dev/null || true)"
+
+    case "${ACTION}" in
+        run_vm)
+            # Lock CPU governor to performance before launching KVM + reims-vgpu
+            if command -v cpupower >/dev/null 2>&1; then
+                sudo -n cpupower frequency-set -g performance >/dev/null 2>&1 || true
+            fi
+
+            VM_ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("payload",{}).get("vm_id","vm"))' "${HANDOFF_FILE}" 2>/dev/null || echo vm)"
+            LOG_FILE="${LOG_DIR}/${VM_ID}-$(date +%Y%m%d-%H%M%S).log"
+
+            # Execute QEMU command directly from JSON payload and tee output to log
+            python3 - "${HANDOFF_FILE}" "${LOG_FILE}" <<'PYEOF'
+import json, subprocess, sys
+handoff = json.load(open(sys.argv[1], encoding="utf-8"))
+cmd = handoff.get("payload", {}).get("cmd", [])
+log_path = sys.argv[2]
+with open(log_path, "w", encoding="utf-8") as logf:
+    logf.write("Executing: " + " ".join(cmd) + "\n\n")
+    logf.flush()
+    if cmd:
+        proc = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT)
+        proc.wait()
+        logf.write(f"\nQEMU exited with code {proc.returncode}\n")
+PYEOF
+            ;;
+        nmtui)
+            foot -f -- nmtui
+            ;;
+        shell)
+            foot -f -- /bin/bash
+            ;;
+        reboot)
+            sudo -n systemctl reboot || reboot
+            exit 0
+            ;;
+        poweroff)
+            sudo -n systemctl poweroff || poweroff
+            exit 0
+            ;;
+        *)
+            sleep 1
+            ;;
+    esac
+done

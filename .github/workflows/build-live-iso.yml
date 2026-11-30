@@ -1,0 +1,42 @@
+name: Build Live ISO (v0.1 Test — Fast)
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_suite:
+        description: "Debian suite for Linux kernel (reims-vgpu requires >= 7.2)"
+        type: choice
+        default: trixie-backports
+        options:
+          - trixie-backports
+          - forky
+
+jobs:
+  build-live-iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ISO builder host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            debootstrap squashfs-tools xorriso \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+
+      - name: Build Golden OSX OS v2 Live ISO (Debian 13 + Cage + UI)
+        env:
+          KERNEL_SUITE: ${{ inputs.kernel_suite || 'trixie-backports' }}
+          ISO_NAME: golden-osx-os-v2-test-amd64.iso
+        run: |
+          sudo --preserve-env=KERNEL_SUITE,ISO_NAME bash host-os/build-iso.sh
+
+      - name: Upload Live ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-osx-os-v2-test-iso
+          path: dist/golden-osx-os-v2-test-amd64.iso
+          compression-level: 0
+          retention-days: 14

@@ -1,0 +1,133 @@
+Screen {
+    background: #0d1117;
+    color: #e6edf3;
+}
+
+#topbar {
+    dock: top;
+    height: 3;
+    background: #161b22;
+    border-bottom: solid #30363d;
+    padding: 0 2;
+    content-align: left middle;
+}
+
+#brand {
+    color: #f0b429;
+    text-style: bold;
+    width: auto;
+    margin-right: 3;
+}
+
+#host-status {
+    color: #8b949e;
+    width: 1fr;
+    content-align: right middle;
+}
+
+#body {
+    height: 1fr;
+}
+
+#sidebar {
+    width: 28;
+    background: #11161d;
+    border-right: solid #30363d;
+    padding: 1;
+}
+
+.nav-title {
+    color: #8b949e;
+    text-style: bold;
+    padding: 0 1 1 1;
+}
+
+.nav-btn {
+    width: 100%;
+    margin-bottom: 1;
+    background: #161b22;
+    color: #c9d1d9;
+    border: tall #30363d;
+    content-align: left middle;
+}
+
+.nav-btn:hover {
+    background: #1f2937;
+    border: tall #f0b429;
+}
+
+.nav-btn.active {
+    background: #2b2312;
+    color: #f0b429;
+    border: tall #f0b429;
+    text-style: bold;
+}
+
+#main-pane {
+    width: 1fr;
+    padding: 1 2;
+}
+
+.section-title {
+    color: #f0b429;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+.hint {
+    color: #8b949e;
+    margin-bottom: 1;
+}
+
+DataTable {
+    height: 12;
+    background: #161b22;
+    border: solid #30363d;
+    margin-bottom: 1;
+}
+
+.action-row {
+    height: auto;
+    margin-bottom: 1;
+}
+
+.action-row Button {
+    margin-right: 1;
+}
+
+.form-grid {
+    height: auto;
+    margin-bottom: 1;
+}
+
+.field-label {
+    color: #c9d1d9;
+    margin-top: 1;
+}
+
+Input {
+    background: #161b22;
+    border: tall #30363d;
+    color: #e6edf3;
+}
+
+Input:focus {
+    border: tall #f0b429;
+}
+
+.output-box {
+    height: 1fr;
+    background: #0b0f14;
+    border: solid #30363d;
+    padding: 1;
+    color: #c9d1d9;
+    overflow-y: auto;
+}
+
+#status-banner {
+    dock: bottom;
+    height: 1;
+    background: #161b22;
+    color: #8b949e;
+    padding: 0 2;
+}

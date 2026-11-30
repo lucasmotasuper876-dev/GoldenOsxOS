@@ -1,0 +1,11 @@
+[Unit]
+Description=Golden OSX OS — Set CPU governor to performance (prevents Intel iGPU 1.3GHz throttling)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'if command -v cpupower >/dev/null 2>&1; then cpupower frequency-set -g performance || true; fi'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
