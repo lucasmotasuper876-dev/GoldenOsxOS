@@ -135,10 +135,10 @@ def collect_host_snapshot() -> HostSnapshot:
 
 def format_doctor_report(snap: HostSnapshot) -> str:
     def badge(ok: bool) -> str:
-        return "[OK]" if ok else "[PENDENTE]"
+        return "[bold green]OK[/bold green]" if ok else "[bold yellow]PENDENTE[/bold yellow]"
 
     lines = [
-        "=== Golden OSX OS v2 — Diagnóstico do Host (Doctor) ===",
+        "[bold #f0b429]=== Golden OSX OS v2 — Diagnóstico do Host (Doctor) ===[/bold #f0b429]",
         "",
         f"Sistema:        {snap.os_name}",
         f"Kernel:         {snap.kernel_release}  {badge(snap.kernel_ok_reims)} (reims-vgpu no Linux exige >= 7.2)",
@@ -147,7 +147,7 @@ def format_doctor_report(snap: HostSnapshot) -> str:
         f"KVM (/dev/kvm): {badge(snap.kvm_available)}",
         f"Vulkan:         {snap.vulkan_summary}",
         "",
-        "--- Engine reims-vgpu (/opt/golden-osx/engine) ---",
+        "[bold #f0b429]--- Engine reims-vgpu (/opt/golden-osx/engine) ---[/bold #f0b429]",
         f"qemu-system-x86_64: {badge(snap.engine_qemu_present)}",
         f"reims-vgpu-compile: {badge(snap.engine_compiler_present)}",
         f"ReimsGraphics.rom:  {badge(snap.engine_rom_present)}",

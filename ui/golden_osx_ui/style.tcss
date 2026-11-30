@@ -30,7 +30,7 @@ Screen {
 }
 
 #sidebar {
-    width: 28;
+    width: 30;
     background: #11161d;
     border-right: solid #30363d;
     padding: 1;
@@ -45,6 +45,7 @@ Screen {
 .nav-btn {
     width: 100%;
     margin-bottom: 1;
+    padding: 0 1;
     background: #161b22;
     color: #c9d1d9;
     border: tall #30363d;

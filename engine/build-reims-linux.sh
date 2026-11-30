@@ -20,7 +20,7 @@ else
 fi
 
 echo "==> [2/4] Initializing vendor/qemu submodule"
-git -C "${SRC_DIR}" submodule update --init --depth 1 vendor/qemu
+git -C "${SRC_DIR}" submodule update --init vendor/qemu
 
 echo "==> [3/4] Building reims-vgpu Vulkan library + qemu-system-x86_64"
 pushd "${SRC_DIR}" >/dev/null

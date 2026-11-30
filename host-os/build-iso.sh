@@ -95,7 +95,10 @@ apt-get install -y --no-install-recommends \
     linux-cpupower pciutils usbutils \
     pipewire wireplumber pipewire-pulse pipewire-alsa alsa-utils \
     python3 python3-venv python3-pip \
-    libglib2.0-0 libpixman-1-0 libslirp0 libusb-1.0-0 libzstd1 libva2
+    libglib2.0-0 libpixman-1-0 libslirp0 libusb-1.0-0 libzstd1 libva2 \
+    libfdt1 libspice-server1 libgnutls30t64 libdecor-0-0 libgbm1 libdrm2 \
+    libxkbcommon0 libwayland-client0 libwayland-egl1 libwayland-cursor0 \
+    libegl1 libgl1 libgtk-3-0t64 libpulse0
 
 # Install newest available Linux kernel from selected suite (reims-vgpu requires Linux >= 7.2)
 if ! apt-get install -y --no-install-recommends -t "${KERNEL_SUITE}" linux-image-amd64; then

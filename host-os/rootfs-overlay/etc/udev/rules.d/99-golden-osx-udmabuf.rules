@@ -1,0 +1,2 @@
+# Allow golden/kvm/render users to access /dev/udmabuf for zero-copy reims-vgpu memory sharing
+KERNEL=="udmabuf", GROUP="kvm", MODE="0660"
